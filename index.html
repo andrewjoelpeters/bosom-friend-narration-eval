@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bosom Friend — narration bake-off</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: Georgia, serif; background: #f6f3ea; color: #21303d; margin: 0; padding: 20px; }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 22px; } h2 { font-size: 18px; margin: 6px 0; }
+  .muted { color: #5b6a76; font-size: 14px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+  .card { background: #fffdf6; border: 1px solid #d8d2bd; border-radius: 10px; padding: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  audio { width: 100%; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid #8a7f5c; background: #efe8cf; padding: 8px 14px; }
+  button.primary { background: #33526b; color: #fff; border-color: #33526b; }
+  .vote { width: 100%; margin-top: 10px; font-size: 17px; padding: 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; background: #fffdf6; }
+  th, td { border: 1px solid #d8d2bd; padding: 7px 10px; text-align: left; font-size: 15px; }
+  kbd { background: #e7dfc8; border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+</style>
+<main>
+  <h1>Which narrator wins? — blind A/B</h1>
+  <p class="muted">Same passage, two engines, labels hidden and sides randomised.
+  Scrub freely — the first minute usually decides it, but do listen for pronunciation
+  and dialogue. Keys: <kbd>1</kbd> A · <kbd>2</kbd> B · <kbd>T</kbd> tie · <kbd>S</kbd> skip.</p>
+  <p id="progress" class="muted"></p>
+
+  <section id="arena">
+    <h2 id="sectionTitle"></h2>
+    <p id="sectionTests" class="muted"></p>
+    <div class="pair">
+      <div class="card">
+        <h3>Contender A <span id="durA" class="muted"></span></h3>
+        <audio id="audioA" controls preload="metadata"></audio>
+        <button class="vote primary" id="voteA">A is better</button>
+      </div>
+      <div class="card">
+        <h3>Contender B <span id="durB" class="muted"></span></h3>
+        <audio id="audioB" controls preload="metadata"></audio>
+        <button class="vote primary" id="voteB">B is better</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="voteTie">Tie</button>
+      <button id="voteSkip">Skip this pair</button>
+      <span style="flex:1"></span>
+      <button id="finish">Finish &amp; reveal standings</button>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>Standings (Elo)</h2>
+    <table><thead><tr><th>Engine</th><th>Elo</th><th>W–L</th><th>Games</th></tr></thead>
+    <tbody id="standings"></tbody></table>
+    <div class="row">
+      <button class="primary" id="export">Download ratings.json</button>
+      <button id="reset">Start over</button>
+    </div>
+    <p class="muted">Save ratings.json into <code>scripts/narration-eval/</code> and run
+    <code>.venv/bin/python score.py</code> to record the result.</p>
+  </section>
+</main>
+<script>
+const KEY = "bosomNarrationEvalV1";
+let manifest = null;
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || fresh();
+let current = null; // {section, left, right} contender entries; sides already randomised
+
+function fresh() {
+  return { votes: [], elo: {}, played: [], cursor: 0 };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function elo(id) { return state.elo[id] ?? 1500; }
+
+function nextPair() {
+  const sections = manifest.sections.filter(s => s.clips.length >= 2);
+  for (let attempt = 0; attempt < sections.length; attempt++) {
+    const sec = sections[(state.cursor + attempt) % sections.length];
+    const ranked = [...sec.clips].sort((x, y) => elo(y.contender) - elo(x.contender));
+    const pairs = [];
+    for (let i = 0; i + 1 < ranked.length; i++) pairs.push([ranked[i], ranked[i + 1]]);
+    for (let i = 0; i < ranked.length; i++)
+      for (let j = i + 1; j < ranked.length; j++) pairs.push([ranked[i], ranked[j]]);
+    for (const [x, y] of pairs) {
+      const key = sec.id + "|" + [x.contender, y.contender].sort().join("|");
+      if (!state.played.includes(key)) {
+        state.cursor = (sections.indexOf(sec) + 1) % sections.length;
+        const flip = Math.random() < 0.5;
+        return { section: sec, left: flip ? y : x, right: flip ? x : y, key };
+      }
+    }
+  }
+  return null;
+}
+
+function fmt(sec) { return Math.round(sec) + "s"; }
+
+function show() {
+  current = nextPair();
+  const arena = document.getElementById("arena");
+  if (!current) { finish(); return; }
+  arena.hidden = false;
+  document.getElementById("results").hidden = true;
+  document.getElementById("sectionTitle").textContent =
+    current.section.title + " · " + current.section.chapter_title;
+  document.getElementById("sectionTests").textContent = current.section.tests;
+  const a = document.getElementById("audioA"), b = document.getElementById("audioB");
+  a.src = current.left.src; b.src = current.right.src;
+  a.load(); b.load();
+  document.getElementById("durA").textContent = "(" + fmt(current.left.durationSec) + ")";
+  document.getElementById("durB").textContent = "(" + fmt(current.right.durationSec) + ")";
+  document.getElementById("progress").textContent =
+    state.votes.length + " votes cast · pairings focus on closely rated engines";
+}
+
+function vote(winner) {
+  if (!current) return;
+  const L = current.left.contender, R = current.right.contender;
+  const score = winner === "tie" ? 0.5 : winner === "left" ? 1 : 0;
+  const el = elo(L), er = elo(R);
+  const expL = 1 / (1 + Math.pow(10, (er - el) / 400));
+  state.elo[L] = el + 32 * (score - expL);
+  state.elo[R] = er + 32 * ((1 - score) - (1 - expL));
+  state.votes.push({
+    section: current.section.id, a: L, b: R,
+    winner: winner === "tie" ? "tie" : winner === "left" ? "a" : "b",
+  });
+  state.played.push(current.key);
+  save();
+  show();
+}
+
+function skip() {
+  if (!current) return;
+  state.played.push(current.key); // a skip still exhausts the pair so we never loop
+  save();
+  show();
+}
+
+function finish() {
+  document.getElementById("arena").hidden = true;
+  document.getElementById("results").hidden = false;
+  document.getElementById("progress").textContent = state.votes.length + " votes cast";
+  const rows = Object.keys(manifest.contenders)
+    .filter(id => state.elo[id] !== undefined)
+    .sort((x, y) => elo(y) - elo(x));
+  const w = {}, g = {};
+  for (const v of state.votes) {
+    g[v.a] = (g[v.a] || 0) + 1; g[v.b] = (g[v.b] || 0) + 1;
+    if (v.winner === "a") w[v.a] = (w[v.a] || 0) + 1;
+    if (v.winner === "b") w[v.b] = (w[v.b] || 0) + 1;
+  }
+  document.getElementById("standings").innerHTML = rows.map(id =>
+    `<tr><td>${manifest.contenders[id]}</td><td>${Math.round(elo(id))}</td>` +
+    `<td>${w[id] || 0}–${(g[id] || 0) - (w[id] || 0)}</td><td>${g[id] || 0}</td></tr>`
+  ).join("");
+}
+
+document.getElementById("voteA").onclick = () => vote("left");
+document.getElementById("voteB").onclick = () => vote("right");
+document.getElementById("voteTie").onclick = () => vote("tie");
+document.getElementById("voteSkip").onclick = skip;
+document.getElementById("finish").onclick = finish;
+document.getElementById("reset").onclick = () => { state = fresh(); save(); show(); };
+document.getElementById("export").onclick = () => {
+  const payload = JSON.stringify({ votes: state.votes, labels: manifest.contenders }, null, 1);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+  a.download = "ratings.json";
+  a.click();
+};
+window.addEventListener("keydown", e => {
+  if (!current || document.getElementById("arena").hidden) return;
+  if (e.key === "1") vote("left");
+  else if (e.key === "2") vote("right");
+  else if (e.key.toLowerCase() === "t") vote("tie");
+  else if (e.key.toLowerCase() === "s") skip();
+});
+
+fetch("manifest.json").then(r => r.json()).then(m => { manifest = m; show(); });
+</script>

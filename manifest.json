@@ -1,0 +1,140 @@
+{
+ "sections": [
+  {
+   "id": "s1-loomings",
+   "title": "Loomings \u2014 opening",
+   "chapter_title": "Loomings",
+   "tests": "Everyday narration; archaic place names (Manhattoes, Corlears Hook, Coenties Slip); Ishmael's voice.",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-01.mp3",
+     "durationSec": 153.1
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-02.mp3",
+     "durationSec": 151.8
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-03.mp3",
+     "durationSec": 143.0
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-04.mp3",
+     "durationSec": 129.9
+    }
+   ]
+  },
+  {
+   "id": "s4-queequeg",
+   "title": "The Spouter-Inn \u2014 Queequeg",
+   "chapter_title": "The Spouter-Inn",
+   "tests": "Dialogue and dialect: Queequeg's broken English ('Me sabbee plenty'), the landlord's Landlubber speech, name pronunciation.",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-05.mp3",
+     "durationSec": 127.1
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-06.mp3",
+     "durationSec": 119.6
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-07.mp3",
+     "durationSec": 127.1
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-08.mp3",
+     "durationSec": 116.0
+    }
+   ]
+  },
+  {
+   "id": "s2-quarterdeck",
+   "title": "The Quarter-Deck \u2014 Ahab's oath",
+   "chapter_title": "The Quarter-Deck",
+   "tests": "Performance: Ahab working the crew from call-and-response to the gold ounce nailed to the mast; Starbuck and Tashtego named.",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-09.mp3",
+     "durationSec": 165.8
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-10.mp3",
+     "durationSec": 152.6
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-11.mp3",
+     "durationSec": 159.9
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-12.mp3",
+     "durationSec": 144.8
+    }
+   ]
+  },
+  {
+   "id": "s3-whiteness",
+   "title": "The Whiteness of the Whale \u2014 catalogue",
+   "chapter_title": "The Whiteness of the Whale",
+   "tests": "Endurance and rhetoric: one 467-word rolling period of catalogue prose (marbles, japonicas, pearls...) where flat TTS prosody shows.",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-13.mp3",
+     "durationSec": 203.2
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-14.mp3",
+     "durationSec": 176.2
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-15.mp3",
+     "durationSec": 178.6
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-16.mp3",
+     "durationSec": 163.2
+    }
+   ]
+  }
+ ],
+ "contenders": {
+  "wills": "Stewart Wills \u2014 LibriVox v1",
+  "dann": "Peter Dann \u2014 LibriVox v2 (2025)",
+  "kokoro-m": "Kokoro-82M \u00b7 am_michael (local)",
+  "kokoro-f": "Kokoro-82M \u00b7 af_heart (local)",
+  "openai": "OpenAI TTS \u00b7 onyx (API)",
+  "elevenlabs": "ElevenLabs (API)"
+ }
+}
