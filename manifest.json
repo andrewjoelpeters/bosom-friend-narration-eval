@@ -1,130 +1,410 @@
 {
  "sections": [
   {
-   "id": "s1-loomings",
-   "title": "Loomings \u2014 opening",
+   "id": "e01-ishmael",
+   "title": "Call me Ishmael",
+   "kind": "Narration",
    "chapter_title": "Loomings",
-   "tests": "Everyday narration; archaic place names (Manhattoes, Corlears Hook, Coenties Slip); Ishmael's voice.",
+   "tests": "The famous opening at sentence boundaries: everyday narration, Ishmael's voice.",
+   "text": "Call me Ishmael. Some years ago\u2060\u2014never mind how long precisely\u2060\u2014having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation.",
    "clips": [
     {
      "contender": "wills",
      "label": "Stewart Wills \u2014 LibriVox v1",
      "src": "clips/clip-01.mp3",
-     "durationSec": 153.1
+     "durationSec": 20.9
     },
     {
      "contender": "dann",
      "label": "Peter Dann \u2014 LibriVox v2 (2025)",
      "src": "clips/clip-02.mp3",
-     "durationSec": 151.8
+     "durationSec": 20.5
     },
     {
      "contender": "kokoro-m",
      "label": "Kokoro-82M \u00b7 am_michael (local)",
      "src": "clips/clip-03.mp3",
-     "durationSec": 143.0
+     "durationSec": 20.3
     },
     {
      "contender": "kokoro-f",
      "label": "Kokoro-82M \u00b7 af_heart (local)",
      "src": "clips/clip-04.mp3",
-     "durationSec": 129.9
+     "durationSec": 18.4
     }
    ]
   },
   {
-   "id": "s4-queequeg",
-   "title": "The Spouter-Inn \u2014 Queequeg",
-   "chapter_title": "The Spouter-Inn",
-   "tests": "Dialogue and dialect: Queequeg's broken English ('Me sabbee plenty'), the landlord's Landlubber speech, name pronunciation.",
+   "id": "e02-manhattoes",
+   "title": "Corlears Hook to Coenties Slip",
+   "kind": "Pronunciation",
+   "chapter_title": "Loomings",
+   "tests": "Archaic place names: Manhattoes (ch.1 para 1 sets it up), Corlears Hook, Coenties Slip, Whitehall.",
+   "text": "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward. What do you see?\u2060\u2014Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries.",
    "clips": [
     {
      "contender": "wills",
      "label": "Stewart Wills \u2014 LibriVox v1",
      "src": "clips/clip-05.mp3",
-     "durationSec": 127.1
+     "durationSec": 19.5
     },
     {
      "contender": "dann",
      "label": "Peter Dann \u2014 LibriVox v2 (2025)",
      "src": "clips/clip-06.mp3",
-     "durationSec": 119.6
+     "durationSec": 19.8
     },
     {
      "contender": "kokoro-m",
      "label": "Kokoro-82M \u00b7 am_michael (local)",
      "src": "clips/clip-07.mp3",
-     "durationSec": 127.1
+     "durationSec": 19.1
     },
     {
      "contender": "kokoro-f",
      "label": "Kokoro-82M \u00b7 af_heart (local)",
      "src": "clips/clip-08.mp3",
-     "durationSec": 116.0
+     "durationSec": 17.9
     }
    ]
   },
   {
-   "id": "s2-quarterdeck",
-   "title": "The Quarter-Deck \u2014 Ahab's oath",
-   "chapter_title": "The Quarter-Deck",
-   "tests": "Performance: Ahab working the crew from call-and-response to the gold ounce nailed to the mast; Starbuck and Tashtego named.",
+   "id": "e03-speak-e",
+   "title": "Speak-e! Tell-ee me",
+   "kind": "Dialect",
+   "chapter_title": "The Spouter-Inn",
+   "tests": "Queequeg's broken English and the landlord scene \u2014 how each voice handles Melville's dialect spelling.",
+   "text": "\u201cSpeak-e! tell-ee me who-ee be, or dam-me, I kill-e!\u201d again growled the cannibal, while his horrid flourishings of the tomahawk scattered the hot tobacco ashes about me till I thought my linen would get on fire. But thank heaven, at that moment the landlord came into the room light in hand, and leaping from the bed I ran up to him.",
    "clips": [
     {
      "contender": "wills",
      "label": "Stewart Wills \u2014 LibriVox v1",
      "src": "clips/clip-09.mp3",
-     "durationSec": 165.8
+     "durationSec": 19.5
     },
     {
      "contender": "dann",
      "label": "Peter Dann \u2014 LibriVox v2 (2025)",
      "src": "clips/clip-10.mp3",
-     "durationSec": 152.6
+     "durationSec": 18.3
     },
     {
      "contender": "kokoro-m",
      "label": "Kokoro-82M \u00b7 am_michael (local)",
      "src": "clips/clip-11.mp3",
-     "durationSec": 159.9
+     "durationSec": 21.8
     },
     {
      "contender": "kokoro-f",
      "label": "Kokoro-82M \u00b7 af_heart (local)",
      "src": "clips/clip-12.mp3",
-     "durationSec": 144.8
+     "durationSec": 19.9
     }
    ]
   },
   {
-   "id": "s3-whiteness",
-   "title": "The Whiteness of the Whale \u2014 catalogue",
-   "chapter_title": "The Whiteness of the Whale",
-   "tests": "Endurance and rhetoric: one 467-word rolling period of catalogue prose (marbles, japonicas, pearls...) where flat TTS prosody shows.",
+   "id": "e04-sabbee",
+   "title": "Me sabbee plenty",
+   "kind": "Dialect",
+   "chapter_title": "The Spouter-Inn",
+   "tests": "'You sabbee me, I sabbee you' \u2014 Queequeg's pidgin plus the name said three ways.",
+   "text": "\u201cI thought ye know\u2019d it;\u2060\u2014didn\u2019t I tell ye, he was a peddlin\u2019 heads around town?\u2060\u2014but turn flukes again and go to sleep. Queequeg, look here\u2060\u2014you sabbee me, I sabbee\u2060\u2014you this man sleepe you\u2060\u2014you sabbee?\u201d\n\u201cMe sabbee plenty\u201d\u2060\u2014grunted Queequeg, puffing away at his pipe and sitting up in bed.",
    "clips": [
     {
      "contender": "wills",
      "label": "Stewart Wills \u2014 LibriVox v1",
      "src": "clips/clip-13.mp3",
-     "durationSec": 203.2
+     "durationSec": 22.1
     },
     {
      "contender": "dann",
      "label": "Peter Dann \u2014 LibriVox v2 (2025)",
      "src": "clips/clip-14.mp3",
-     "durationSec": 176.2
+     "durationSec": 18.1
     },
     {
      "contender": "kokoro-m",
      "label": "Kokoro-82M \u00b7 am_michael (local)",
      "src": "clips/clip-15.mp3",
-     "durationSec": 178.6
+     "durationSec": 18.6
     },
     {
      "contender": "kokoro-f",
      "label": "Kokoro-82M \u00b7 af_heart (local)",
      "src": "clips/clip-16.mp3",
-     "durationSec": 163.2
+     "durationSec": 17.2
+    }
+   ]
+  },
+  {
+   "id": "e11-bildad-peleg",
+   "title": "He'll do \u2014 Bildad & Peleg",
+   "kind": "Dialogue",
+   "chapter_title": "The Ship",
+   "tests": "Two-character dialogue and the names Bildad and Peleg, repeated in quick exchanges.",
+   "text": "\u201cHe says he\u2019s our man, Bildad,\u201d said Peleg, \u201che wants to ship.\u201d\n\u201cDost thee?\u201d said Bildad, in a hollow tone, and turning round to me.\n\u201cI dost,\u201d said I unconsciously, he was so intense a Quaker.\n\u201cWhat do ye think of him, Bildad?\u201d said Peleg.\n\u201cHe\u2019ll do,\u201d said Bildad, eyeing me, and then went on spelling away at his book in a mumbling tone quite audible.",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-17.mp3",
+     "durationSec": 28.4
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-18.mp3",
+     "durationSec": 26.1
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-19.mp3",
+     "durationSec": 25.7
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-20.mp3",
+     "durationSec": 23.0
+    }
+   ]
+  },
+  {
+   "id": "e05-ahab-questions",
+   "title": "What do ye do when ye see a whale?",
+   "kind": "Performance",
+   "chapter_title": "The Quarterdeck",
+   "tests": "Ahab working the crew by call-and-response \u2014 timing, escalation, Mizzen shouts.",
+   "text": "\u201cWhat do ye do when ye see a whale, men?\u201d\n\u201cSing out for him!\u201d was the impulsive rejoinder from a score of clubbed voices.\n\u201cGood!\u201d cried Ahab, with a wild approval in his tones; observing the hearty animation into which his unexpected question had so magnetically thrown them.\n\u201cAnd what do ye next, men?\u201d\n\u201cLower away, and after him!\u201d\n\u201cAnd what tune is it ye pull to, men?\u201d",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-21.mp3",
+     "durationSec": 28.7
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-22.mp3",
+     "durationSec": 26.0
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-23.mp3",
+     "durationSec": 27.6
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-24.mp3",
+     "durationSec": 24.2
+    }
+   ]
+  },
+  {
+   "id": "e06-ahab-gold",
+   "title": "This Spanish ounce of gold",
+   "kind": "Performance",
+   "chapter_title": "The Quarterdeck",
+   "tests": "Ahab's set-piece pitch, down to 'Mr. Starbuck, hand me yon top-maul.'",
+   "text": "\u201cAll ye mast-headers have before now heard me give orders about a white whale. Look ye! d\u2019ye see this Spanish ounce of gold?\u201d\u2060\u2014holding up a broad bright coin to the sun\u2060\u2014\u201cit is a sixteen dollar piece, men. D\u2019ye see it? Mr. Starbuck, hand me yon top-maul.\u201d",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-25.mp3",
+     "durationSec": 20.3
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-26.mp3",
+     "durationSec": 18.1
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-27.mp3",
+     "durationSec": 17.6
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-28.mp3",
+     "durationSec": 15.8
+    }
+   ]
+  },
+  {
+   "id": "e07-ahab-oath",
+   "title": "It's a white whale, I say",
+   "kind": "Performance",
+   "chapter_title": "The Quarterdeck",
+   "tests": "The oath climax: 'Huzza!' crew roar into 'Skin your eyes for him, men.'",
+   "text": "\u201cHuzza! huzza!\u201d cried the seamen, as with swinging tarpaulins they hailed the act of nailing the gold to the mast.\n\u201cIt\u2019s a white whale, I say,\u201d resumed Ahab, as he threw down the topmaul; \u201ca white whale. Skin your eyes for him, men; look sharp for white water; if ye see but a bubble, sing out.\u201d",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-29.mp3",
+     "durationSec": 21.3
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-30.mp3",
+     "durationSec": 20.3
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-31.mp3",
+     "durationSec": 19.9
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-32.mp3",
+     "durationSec": 18.0
+    }
+   ]
+  },
+  {
+   "id": "e08-names-trio",
+   "title": "Tashtego, Daggoo, and Queequeg",
+   "kind": "Pronunciation",
+   "chapter_title": "The Quarterdeck",
+   "tests": "Three difficult names in one breath, ending on Tashtego's 'Moby Dick' line.",
+   "text": "All this while Tashtego, Daggoo, and Queequeg had looked on with even more intense interest and surprise than the rest, and at the mention of the wrinkled brow and crooked jaw they had started as if each was separately touched by some specific recollection.\n\u201cCaptain Ahab,\u201d said Tashtego, \u201cthat white whale must be the same that some call Moby Dick.\u201d",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-33.mp3",
+     "durationSec": 25.7
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-34.mp3",
+     "durationSec": 23.3
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-35.mp3",
+     "durationSec": 23.9
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-36.mp3",
+     "durationSec": 21.6
+    }
+   ]
+  },
+  {
+   "id": "e09-whiteness-terror",
+   "title": "That ghastly whiteness",
+   "kind": "Rhetoric",
+   "chapter_title": "The Whiteness of the Whale",
+   "tests": "Two complete sentences of rhetorical build: the white bear, the white shark.",
+   "text": "This elusive quality it is, which causes the thought of whiteness, when divorced from more kindly associations, and coupled with any object terrible in itself, to heighten that terror to the furthest bounds. Witness the white bear of the poles, and the white shark of the tropics; what but their smooth, flaky whiteness makes them the transcendent horrors they are?",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-37.mp3",
+     "durationSec": 24.9
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-38.mp3",
+     "durationSec": 25.8
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-39.mp3",
+     "durationSec": 23.6
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-40.mp3",
+     "durationSec": 21.3
+    }
+   ]
+  },
+  {
+   "id": "e12-whiteness-catalogue",
+   "title": "Though in many natural objects\u2026",
+   "kind": "Rhetoric",
+   "chapter_title": "The Whiteness of the Whale",
+   "tests": "The catalogue opening through '\u2026ascriptions of dominion;' \u2014 japonicas, preeminence, magniloquent pacing.",
+   "text": "Though in many natural objects, whiteness refiningly enhances beauty, as if imparting some special virtue of its own, as in marbles, japonicas, and pearls; and though various nations have in some way recognised a certain royal preeminence in this hue; even the barbaric, grand old kings of Pegu placing the title \u201cLord of the White Elephants\u201d above all their other magniloquent ascriptions of dominion;",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-41.mp3",
+     "durationSec": 30.3
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-42.mp3",
+     "durationSec": 26.9
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-43.mp3",
+     "durationSec": 27.0
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-44.mp3",
+     "durationSec": 25.2
+    }
+   ]
+  },
+  {
+   "id": "e10-albatross",
+   "title": "Bethink thee of the albatross",
+   "kind": "Rhetoric",
+   "chapter_title": "The Whiteness of the Whale",
+   "tests": "A short, quiet rhetorical peak \u2014 Coleridge invoked in 36 words.",
+   "text": "Bethink thee of the albatross, whence come those clouds of spiritual wonderment and pale dread, in which that white phantom sails in all imaginations? Not Coleridge first threw that spell; but God\u2019s great, unflattering laureate, Nature.5",
+   "clips": [
+    {
+     "contender": "wills",
+     "label": "Stewart Wills \u2014 LibriVox v1",
+     "src": "clips/clip-45.mp3",
+     "durationSec": 17.8
+    },
+    {
+     "contender": "dann",
+     "label": "Peter Dann \u2014 LibriVox v2 (2025)",
+     "src": "clips/clip-46.mp3",
+     "durationSec": 17.2
+    },
+    {
+     "contender": "kokoro-m",
+     "label": "Kokoro-82M \u00b7 am_michael (local)",
+     "src": "clips/clip-47.mp3",
+     "durationSec": 17.0
+    },
+    {
+     "contender": "kokoro-f",
+     "label": "Kokoro-82M \u00b7 af_heart (local)",
+     "src": "clips/clip-48.mp3",
+     "durationSec": 15.4
     }
    ]
   }

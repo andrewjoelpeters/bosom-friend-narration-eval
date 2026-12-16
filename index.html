@@ -21,17 +21,21 @@
   table { border-collapse: collapse; width: 100%; margin: 14px 0; background: #fffdf6; }
   th, td { border: 1px solid #d8d2bd; padding: 7px 10px; text-align: left; font-size: 15px; }
   kbd { background: #e7dfc8; border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+  blockquote { margin: 10px 0 4px; padding: 12px 16px; background: #fffdf6; border-left: 4px solid #33526b;
+    border-radius: 0 8px 8px 0; font-size: 17px; line-height: 1.55; max-height: 180px; overflow-y: auto; }
 </style>
 <main>
   <h1>Which narrator wins? — blind A/B</h1>
-  <p class="muted">Same passage, two engines, labels hidden and sides randomised.
-  Scrub freely — the first minute usually decides it, but do listen for pronunciation
-  and dialogue. Keys: <kbd>1</kbd> A · <kbd>2</kbd> B · <kbd>T</kbd> tie · <kbd>S</kbd> skip.</p>
+  <p class="muted">Same short passage (~20 seconds), two engines, labels hidden and sides
+  randomised. Read along with the text as you listen — pronunciation and dialogue
+  differences are easier to catch with eyes on the words.
+  Keys: <kbd>1</kbd> A · <kbd>2</kbd> B · <kbd>T</kbd> tie · <kbd>S</kbd> skip.</p>
   <p id="progress" class="muted"></p>
 
   <section id="arena">
     <h2 id="sectionTitle"></h2>
     <p id="sectionTests" class="muted"></p>
+    <blockquote id="excerptText" aria-label="Passage being read"></blockquote>
     <div class="pair">
       <div class="card">
         <h3>Contender A <span id="durA" class="muted"></span></h3>
@@ -65,7 +69,7 @@
   </section>
 </main>
 <script>
-const KEY = "bosomNarrationEvalV1";
+const KEY = "bosomNarrationEvalV2";
 let manifest = null;
 let state = JSON.parse(localStorage.getItem(KEY) || "null") || fresh();
 let current = null; // {section, left, right} contender entries; sides already randomised
@@ -106,8 +110,10 @@ function show() {
   arena.hidden = false;
   document.getElementById("results").hidden = true;
   document.getElementById("sectionTitle").textContent =
-    current.section.title + " · " + current.section.chapter_title;
+    current.section.title + " · " + current.section.chapter_title +
+    (current.section.kind ? " · " + current.section.kind : "");
   document.getElementById("sectionTests").textContent = current.section.tests;
+  document.getElementById("excerptText").textContent = current.section.text || "";
   const a = document.getElementById("audioA"), b = document.getElementById("audioB");
   a.src = current.left.src; b.src = current.right.src;
   a.load(); b.load();
