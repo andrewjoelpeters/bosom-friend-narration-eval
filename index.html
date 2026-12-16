@@ -35,7 +35,7 @@
   <h1>Which narrator wins? — blind A/B</h1>
   <p class="muted">Same short passage (~20 seconds), two engines, labels hidden and sides
   randomised. Read along, listen, vote. Keys: <kbd>1</kbd>/<kbd>2</kbd> vote ·
-  <kbd>Space</kbd> play A · <kbd>Enter</kbd> play B · <kbd>T</kbd> tie · <kbd>S</kbd> skip · <kbd>U</kbd> undo.</p>
+  <kbd>Space</kbd>/<kbd>Enter</kbd> play/pause A/B · <kbd>T</kbd> tie · <kbd>S</kbd> skip · <kbd>U</kbd> undo.</p>
 
   <div id="progressWrap">
     <div id="bar"><div id="barFill"></div></div>
@@ -212,21 +212,33 @@ function showCheckpoint(st) {
   document.getElementById("arena").hidden = true;
   document.getElementById("results").hidden = true;
   document.getElementById("checkpoint").hidden = false;
-  document.getElementById("checkpointTitle").textContent =
-    st.voteCount + " votes in — checkpoint";
   const ranked = Object.keys(manifest.contenders)
     .filter(id => st.games[id])
     .sort((x, y) => eloOf(st, y) - eloOf(st, x));
-  let msg = "Ratings so far are provisional.";
+  // Recommend more votes only when the result is genuinely unsettled:
+  // top two within 80 Elo, or thin evidence (games) on a top contender,
+  // or some engine barely sampled. Otherwise recommend finishing.
+  let necessary = true, diff = 0;
   if (ranked.length >= 2) {
-    const diff = Math.round(eloOf(st, ranked[0]) - eloOf(st, ranked[1]));
-    msg += " The top two are " + diff + " Elo points apart (" +
-      st.games[ranked[0]] + " and " + st.games[ranked[1]] + " games each) — " +
-      (diff < 60 ? "still close; refinement votes will pit the closest engines against each other."
-        : diff < 120 ? "moderately separated; a few more votes will firm that up."
-        : "clearly separated; further votes have diminishing value.");
+    diff = Math.round(eloOf(st, ranked[0]) - eloOf(st, ranked[1]));
+    // Only contenders with clips in this tournament count toward coverage —
+    // pending engines (e.g. API slots not yet generated) must not veto.
+    const active = [...new Set(manifest.sections.flatMap(s => s.clips.map(c => c.contender)))];
+    const minAll = Math.min(...active.map(id => st.games[id] || 0));
+    necessary = diff < 80 || st.games[ranked[0]] < 8 || st.games[ranked[1]] < 8 || minAll < 4;
   }
-  document.getElementById("checkpointMsg").textContent = msg;
+  document.getElementById("checkpointTitle").textContent =
+    st.voteCount + " votes in — " + (necessary ? "not settled yet" : "results have settled");
+  document.getElementById("checkpointMsg").textContent = ranked.length >= 2
+    ? "The top two are " + diff + " Elo points apart (" + st.games[ranked[0]] + " and " +
+      st.games[ranked[1]] + " games each). " +
+      (necessary
+        ? "That is not a confident separation — refinement votes (which pit the closest engines against each other) are recommended."
+        : "That is a confident separation — further votes are unlikely to change the winner. Recommendation: finish here.")
+    : "Ratings so far are provisional.";
+  document.getElementById("more10").classList.toggle("primary", necessary);
+  document.getElementById("more20").classList.toggle("primary", false);
+  document.getElementById("finish2").classList.toggle("primary", !necessary);
 }
 function show() {
   const st = stats();
@@ -260,8 +272,12 @@ function finish() {
 }
 
 // --- actions ---
+function blurActive() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
 function decide(winner) {
   if (!current) return;
+  blurActive(); // a focused Space/Enter must never re-trigger the vote button
   state.decisions.push({
     section: current.section.id,
     a: current.left.contender, b: current.right.contender, winner,
@@ -270,6 +286,7 @@ function decide(winner) {
   show();
 }
 function undo() {
+  blurActive();
   const last = state.decisions.pop();
   if (!last) return;
   save();
@@ -306,16 +323,32 @@ document.getElementById("export").onclick = () => {
   a.download = "ratings.json";
   a.click();
 };
+// Never let A and B narrate at once.
+const audioA = document.getElementById("audioA"), audioB = document.getElementById("audioB");
+audioA.addEventListener("play", () => audioB.pause());
+audioB.addEventListener("play", () => audioA.pause());
+
 window.addEventListener("keydown", e => {
-  if (e.key.toLowerCase() === "u" || e.key === "ArrowLeft") { undo(); return; }
+  const ae = document.activeElement;
+  const onButton = ae && ae.tagName === "BUTTON";
+  const onAudio = ae === audioA || ae === audioB;
+  if (e.key.toLowerCase() === "u" || e.key === "ArrowLeft") { blurActive(); undo(); return; }
   if (!current || document.getElementById("arena").hidden) return;
-  const a = document.getElementById("audioA"), b = document.getElementById("audioB");
   if (e.key === "1") decide("a");
   else if (e.key === "2") decide("b");
   else if (e.key.toLowerCase() === "t") decide("tie");
   else if (e.key.toLowerCase() === "s") decide("skip");
-  else if (e.key === " ") { e.preventDefault(); a.paused ? a.play() : a.pause(); }
-  else if (e.key === "Enter") { e.preventDefault(); b.paused ? b.play() : b.pause(); }
+  // Space/Enter: let the browser handle them when a button or a player has
+  // focus (native activation / native play-pause). Toggling here as well
+  // double-fires and the audio appears to stop dead. Only when focus is on
+  // the page body do Space/Enter drive A/B playback ourselves.
+  else if (e.key === " " && !onButton && !onAudio) {
+    e.preventDefault();
+    audioA.paused ? audioA.play() : audioA.pause();
+  } else if (e.key === "Enter" && !onButton && !onAudio) {
+    e.preventDefault();
+    audioB.paused ? audioB.play() : audioB.pause();
+  }
 });
 
 // no-store: a stale cached manifest is how the follow-along text went missing
