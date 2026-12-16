@@ -9,33 +9,46 @@
   main { max-width: 880px; margin: 0 auto; }
   h1 { font-size: 22px; } h2 { font-size: 18px; margin: 6px 0; }
   .muted { color: #5b6a76; font-size: 14px; }
+  #progressWrap { position: sticky; top: 0; background: #f6f3ea; padding: 10px 0 6px; z-index: 2; }
+  #bar { height: 12px; background: #e3ddc8; border-radius: 6px; overflow: hidden; border: 1px solid #cfc7a8; }
+  #barFill { height: 100%; width: 0%; background: #33526b; transition: width .25s ease; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
   @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
   .card { background: #fffdf6; border: 1px solid #d8d2bd; border-radius: 10px; padding: 14px; }
   .card h3 { margin: 0 0 8px; font-size: 16px; }
   audio { width: 100%; }
+  .passage { margin: 14px 0 4px; padding: 16px 20px; background: #fffdf6; border: 1px solid #d8d2bd;
+    border-left: 5px solid #33526b; border-radius: 8px; font-size: 20px; line-height: 1.6; }
   button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid #8a7f5c; background: #efe8cf; padding: 8px 14px; }
   button.primary { background: #33526b; color: #fff; border-color: #33526b; }
-  .vote { width: 100%; margin-top: 10px; font-size: 17px; padding: 12px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .vote { width: 100%; margin-top: 10px; font-size: 18px; padding: 14px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .spread { justify-content: space-between; }
   table { border-collapse: collapse; width: 100%; margin: 14px 0; background: #fffdf6; }
   th, td { border: 1px solid #d8d2bd; padding: 7px 10px; text-align: left; font-size: 15px; }
   kbd { background: #e7dfc8; border-radius: 4px; padding: 1px 6px; font-family: inherit; }
-  blockquote { margin: 10px 0 4px; padding: 12px 16px; background: #fffdf6; border-left: 4px solid #33526b;
-    border-radius: 0 8px 8px 0; font-size: 17px; line-height: 1.55; max-height: 180px; overflow-y: auto; }
+  #checkpoint { text-align: center; padding: 30px 10px; }
+  #checkpoint .big { font-size: 24px; margin: 8px 0; }
 </style>
 <main>
   <h1>Which narrator wins? — blind A/B</h1>
   <p class="muted">Same short passage (~20 seconds), two engines, labels hidden and sides
-  randomised. Read along with the text as you listen — pronunciation and dialogue
-  differences are easier to catch with eyes on the words.
-  Keys: <kbd>1</kbd> A · <kbd>2</kbd> B · <kbd>T</kbd> tie · <kbd>S</kbd> skip.</p>
-  <p id="progress" class="muted"></p>
+  randomised. Read along, listen, vote. Keys: <kbd>1</kbd>/<kbd>2</kbd> vote ·
+  <kbd>Space</kbd> play A · <kbd>Enter</kbd> play B · <kbd>T</kbd> tie · <kbd>S</kbd> skip · <kbd>U</kbd> undo.</p>
+
+  <div id="progressWrap">
+    <div id="bar"><div id="barFill"></div></div>
+    <div class="row spread" style="margin:6px 0 0">
+      <span id="progressLabel"></span>
+      <span id="stageLabel" class="muted"></span>
+    </div>
+  </div>
 
   <section id="arena">
     <h2 id="sectionTitle"></h2>
+    <div class="passage" id="excerptText" aria-label="Passage being read"></div>
     <p id="sectionTests" class="muted"></p>
-    <blockquote id="excerptText" aria-label="Passage being read"></blockquote>
     <div class="pair">
       <div class="card">
         <h3>Contender A <span id="durA" class="muted"></span></h3>
@@ -49,11 +62,25 @@
       </div>
     </div>
     <div class="row">
+      <button id="undoBtn">← Undo last vote</button>
       <button id="voteTie">Tie</button>
       <button id="voteSkip">Skip this pair</button>
       <span style="flex:1"></span>
       <button id="finish">Finish &amp; reveal standings</button>
     </div>
+  </section>
+
+  <section id="checkpoint" hidden>
+    <div class="big" id="checkpointTitle"></div>
+    <p id="checkpointMsg"></p>
+    <div class="row" style="justify-content:center">
+      <button class="primary" id="more10">+10 refinement votes</button>
+      <button id="more20">+20 refinement votes</button>
+      <button id="undoBtn2">← Undo last vote</button>
+      <button id="finish2">Finish &amp; reveal standings</button>
+    </div>
+    <p class="muted">Refinement votes pit the closest-rated engines against each other
+    to separate them. Finish any time — standings are already usable.</p>
   </section>
 
   <section id="results" hidden>
@@ -71,121 +98,228 @@
 <script>
 const KEY = "bosomNarrationEvalV2";
 let manifest = null;
-let state = JSON.parse(localStorage.getItem(KEY) || "null") || fresh();
-let current = null; // {section, left, right} contender entries; sides already randomised
+let state = load();
+let current = null; // {section, left, right} — left/right are manifest clip entries
 
-function fresh() {
-  return { votes: [], elo: {}, played: [], cursor: 0 };
+function fresh() { return { decisions: [], goal: 20, mode: "explore" }; }
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!raw) return fresh();
+    const decisions = raw.decisions || raw.votes || []; // migrate V1/V2 vote list
+    const votes = decisions.filter(d => d.winner !== "skip").length;
+    return {
+      decisions,
+      mode: raw.mode || (votes >= 20 ? "refine" : "explore"),
+      goal: raw.goal || (votes >= 20 ? votes + 10 : 20),
+    };
+  } catch { return fresh(); }
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-function elo(id) { return state.elo[id] ?? 1500; }
 
-function nextPair() {
-  const sections = manifest.sections.filter(s => s.clips.length >= 2);
-  for (let attempt = 0; attempt < sections.length; attempt++) {
-    const sec = sections[(state.cursor + attempt) % sections.length];
-    const ranked = [...sec.clips].sort((x, y) => elo(y.contender) - elo(x.contender));
-    const pairs = [];
-    for (let i = 0; i + 1 < ranked.length; i++) pairs.push([ranked[i], ranked[i + 1]]);
-    for (let i = 0; i < ranked.length; i++)
-      for (let j = i + 1; j < ranked.length; j++) pairs.push([ranked[i], ranked[j]]);
-    for (const [x, y] of pairs) {
+// --- ratings are always replayed from the decision list, so undo is exact ---
+function stats() {
+  const elo = {}, games = {}, played = new Set(), secSeen = {};
+  for (const d of state.decisions) {
+    played.add(d.section + "|" + [d.a, d.b].sort().join("|"));
+    secSeen[d.section] = (secSeen[d.section] || 0) + 1;
+    if (d.winner === "skip") continue;
+    games[d.a] = (games[d.a] || 0) + 1;
+    games[d.b] = (games[d.b] || 0) + 1;
+    const ea = elo[d.a] ?? 1500, eb = elo[d.b] ?? 1500;
+    const score = d.winner === "tie" ? 0.5 : d.winner === "a" ? 1 : 0;
+    const expA = 1 / (1 + Math.pow(10, (eb - ea) / 400));
+    elo[d.a] = ea + 32 * (score - expA);
+    elo[d.b] = eb + 32 * ((1 - score) - (1 - expA));
+  }
+  const voteCount = state.decisions.filter(d => d.winner !== "skip").length;
+  return { elo, games, played, secSeen, voteCount };
+}
+const eloOf = (st, id) => st.elo[id] ?? 1500;
+
+// --- adaptive pairing ---
+// Explore (first 20): least-played engines first, spread across excerpts.
+// Refine (after checkpoint): closest-rated engines at the top, fewest games first.
+function pickPair(st) {
+  let best = null, bestCost = Infinity;
+  const topElo = Math.max(...Object.keys(manifest.contenders).map(id => eloOf(st, id)));
+  for (const sec of manifest.sections) {
+    const clips = sec.clips.filter(c => manifest.contenders[c.contender]);
+    for (let i = 0; i < clips.length; i++) for (let j = i + 1; j < clips.length; j++) {
+      const x = clips[i], y = clips[j];
       const key = sec.id + "|" + [x.contender, y.contender].sort().join("|");
-      if (!state.played.includes(key)) {
-        state.cursor = (sections.indexOf(sec) + 1) % sections.length;
-        const flip = Math.random() < 0.5;
-        return { section: sec, left: flip ? y : x, right: flip ? x : y, key };
+      if (st.played.has(key)) continue;
+      const g = (st.games[x.contender] || 0) + (st.games[y.contender] || 0);
+      const diff = Math.abs(eloOf(st, x.contender) - eloOf(st, y.contender));
+      const secSeen = st.secSeen[sec.id] || 0;
+      let cost;
+      if (state.mode === "refine") {
+        const offRace = Math.min(eloOf(st, x.contender), eloOf(st, y.contender)) < topElo - 200 ? 400 : 0;
+        cost = diff + g * 0.5 + offRace + secSeen * 25;
+      } else {
+        cost = g * 10 - diff * 0.05 + secSeen * 25;
       }
+      cost += Math.random() * 2;
+      if (cost < bestCost) { bestCost = cost; best = { x, y }; }
     }
   }
-  return null;
+  if (!best) return null;
+  const sec = manifest.sections.find(s => s.clips.includes(best.x));
+  const flip = Math.random() < 0.5;
+  return { section: sec, left: flip ? best.y : best.x, right: flip ? best.x : best.y };
 }
 
-function fmt(sec) { return Math.round(sec) + "s"; }
+function pairFromDecision(d) {
+  const sec = manifest.sections.find(s => s.id === d.section);
+  return {
+    section: sec,
+    left: sec.clips.find(c => c.contender === d.a),
+    right: sec.clips.find(c => c.contender === d.b),
+  };
+}
 
-function show() {
-  current = nextPair();
-  const arena = document.getElementById("arena");
-  if (!current) { finish(); return; }
-  arena.hidden = false;
+// --- rendering ---
+function fmt(sec) { return Math.round(sec) + "s"; }
+function updateProgress(st) {
+  const pct = Math.min(100, 100 * st.voteCount / Math.max(1, state.goal));
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent =
+    st.voteCount + " / " + state.goal + " votes";
+  document.getElementById("stageLabel").textContent =
+    state.mode === "refine" ? "Refinement round" : "Stage 1 · qualifying (goal: 20 votes)";
+  const canUndo = state.decisions.length > 0;
+  document.getElementById("undoBtn").disabled = !canUndo;
+  document.getElementById("undoBtn2").disabled = !canUndo;
+}
+function renderPair(pair) {
+  current = pair;
+  document.getElementById("arena").hidden = false;
+  document.getElementById("checkpoint").hidden = true;
   document.getElementById("results").hidden = true;
   document.getElementById("sectionTitle").textContent =
-    current.section.title + " · " + current.section.chapter_title +
-    (current.section.kind ? " · " + current.section.kind : "");
-  document.getElementById("sectionTests").textContent = current.section.tests;
-  document.getElementById("excerptText").textContent = current.section.text || "";
+    pair.section.title + " · " + pair.section.chapter_title +
+    (pair.section.kind ? " · " + pair.section.kind : "");
+  document.getElementById("excerptText").textContent = pair.section.text || "";
+  document.getElementById("sectionTests").textContent = pair.section.tests || "";
   const a = document.getElementById("audioA"), b = document.getElementById("audioB");
-  a.src = current.left.src; b.src = current.right.src;
+  a.src = pair.left.src; b.src = pair.right.src;
   a.load(); b.load();
-  document.getElementById("durA").textContent = "(" + fmt(current.left.durationSec) + ")";
-  document.getElementById("durB").textContent = "(" + fmt(current.right.durationSec) + ")";
-  document.getElementById("progress").textContent =
-    state.votes.length + " votes cast · pairings focus on closely rated engines";
+  document.getElementById("durA").textContent = "(" + fmt(pair.left.durationSec) + ")";
+  document.getElementById("durB").textContent = "(" + fmt(pair.right.durationSec) + ")";
 }
-
-function vote(winner) {
-  if (!current) return;
-  const L = current.left.contender, R = current.right.contender;
-  const score = winner === "tie" ? 0.5 : winner === "left" ? 1 : 0;
-  const el = elo(L), er = elo(R);
-  const expL = 1 / (1 + Math.pow(10, (er - el) / 400));
-  state.elo[L] = el + 32 * (score - expL);
-  state.elo[R] = er + 32 * ((1 - score) - (1 - expL));
-  state.votes.push({
-    section: current.section.id, a: L, b: R,
-    winner: winner === "tie" ? "tie" : winner === "left" ? "a" : "b",
-  });
-  state.played.push(current.key);
-  save();
-  show();
-}
-
-function skip() {
-  if (!current) return;
-  state.played.push(current.key); // a skip still exhausts the pair so we never loop
-  save();
-  show();
-}
-
-function finish() {
+function showCheckpoint(st) {
+  current = null;
   document.getElementById("arena").hidden = true;
-  document.getElementById("results").hidden = false;
-  document.getElementById("progress").textContent = state.votes.length + " votes cast";
-  const rows = Object.keys(manifest.contenders)
-    .filter(id => state.elo[id] !== undefined)
-    .sort((x, y) => elo(y) - elo(x));
-  const w = {}, g = {};
-  for (const v of state.votes) {
-    g[v.a] = (g[v.a] || 0) + 1; g[v.b] = (g[v.b] || 0) + 1;
-    if (v.winner === "a") w[v.a] = (w[v.a] || 0) + 1;
-    if (v.winner === "b") w[v.b] = (w[v.b] || 0) + 1;
+  document.getElementById("results").hidden = true;
+  document.getElementById("checkpoint").hidden = false;
+  document.getElementById("checkpointTitle").textContent =
+    st.voteCount + " votes in — checkpoint";
+  const ranked = Object.keys(manifest.contenders)
+    .filter(id => st.games[id])
+    .sort((x, y) => eloOf(st, y) - eloOf(st, x));
+  let msg = "Ratings so far are provisional.";
+  if (ranked.length >= 2) {
+    const diff = Math.round(eloOf(st, ranked[0]) - eloOf(st, ranked[1]));
+    msg += " The top two are " + diff + " Elo points apart (" +
+      st.games[ranked[0]] + " and " + st.games[ranked[1]] + " games each) — " +
+      (diff < 60 ? "still close; refinement votes will pit the closest engines against each other."
+        : diff < 120 ? "moderately separated; a few more votes will firm that up."
+        : "clearly separated; further votes have diminishing value.");
   }
+  document.getElementById("checkpointMsg").textContent = msg;
+}
+function show() {
+  const st = stats();
+  updateProgress(st);
+  if (st.voteCount >= state.goal) { showCheckpoint(st); return; }
+  const pair = pickPair(st);
+  if (!pair) { finish(); return; }
+  renderPair(pair);
+}
+function finish() {
+  const st = stats();
+  current = null;
+  document.getElementById("arena").hidden = true;
+  document.getElementById("checkpoint").hidden = true;
+  document.getElementById("results").hidden = false;
+  updateProgress(st);
+  const w = {}, g = {};
+  for (const d of state.decisions) {
+    if (d.winner === "skip") continue;
+    g[d.a] = (g[d.a] || 0) + 1; g[d.b] = (g[d.b] || 0) + 1;
+    if (d.winner === "a") w[d.a] = (w[d.a] || 0) + 1;
+    if (d.winner === "b") w[d.b] = (w[d.b] || 0) + 1;
+  }
+  const rows = Object.keys(manifest.contenders)
+    .filter(id => st.games[id])
+    .sort((x, y) => eloOf(st, y) - eloOf(st, x));
   document.getElementById("standings").innerHTML = rows.map(id =>
-    `<tr><td>${manifest.contenders[id]}</td><td>${Math.round(elo(id))}</td>` +
+    `<tr><td>${manifest.contenders[id]}</td><td>${Math.round(eloOf(st, id))}</td>` +
     `<td>${w[id] || 0}–${(g[id] || 0) - (w[id] || 0)}</td><td>${g[id] || 0}</td></tr>`
   ).join("");
 }
 
-document.getElementById("voteA").onclick = () => vote("left");
-document.getElementById("voteB").onclick = () => vote("right");
-document.getElementById("voteTie").onclick = () => vote("tie");
-document.getElementById("voteSkip").onclick = skip;
+// --- actions ---
+function decide(winner) {
+  if (!current) return;
+  state.decisions.push({
+    section: current.section.id,
+    a: current.left.contender, b: current.right.contender, winner,
+  });
+  save();
+  show();
+}
+function undo() {
+  const last = state.decisions.pop();
+  if (!last) return;
+  save();
+  const st = stats();
+  updateProgress(st);
+  renderPair(pairFromDecision(last)); // exactly the pair you just decided
+}
+function continueFor(n) {
+  const st = stats();
+  state.goal = st.voteCount + n;
+  state.mode = "refine";
+  save();
+  show();
+}
+document.getElementById("voteA").onclick = () => decide("a");
+document.getElementById("voteB").onclick = () => decide("b");
+document.getElementById("voteTie").onclick = () => decide("tie");
+document.getElementById("voteSkip").onclick = () => decide("skip");
+document.getElementById("undoBtn").onclick = undo;
+document.getElementById("undoBtn2").onclick = undo;
 document.getElementById("finish").onclick = finish;
+document.getElementById("finish2").onclick = finish;
+document.getElementById("more10").onclick = () => continueFor(10);
+document.getElementById("more20").onclick = () => continueFor(20);
 document.getElementById("reset").onclick = () => { state = fresh(); save(); show(); };
 document.getElementById("export").onclick = () => {
-  const payload = JSON.stringify({ votes: state.votes, labels: manifest.contenders }, null, 1);
+  const payload = JSON.stringify({
+    votes: state.decisions.filter(d => d.winner !== "skip"),
+    decisions: state.decisions,
+    labels: manifest.contenders,
+  }, null, 1);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
   a.download = "ratings.json";
   a.click();
 };
 window.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "u" || e.key === "ArrowLeft") { undo(); return; }
   if (!current || document.getElementById("arena").hidden) return;
-  if (e.key === "1") vote("left");
-  else if (e.key === "2") vote("right");
-  else if (e.key.toLowerCase() === "t") vote("tie");
-  else if (e.key.toLowerCase() === "s") skip();
+  const a = document.getElementById("audioA"), b = document.getElementById("audioB");
+  if (e.key === "1") decide("a");
+  else if (e.key === "2") decide("b");
+  else if (e.key.toLowerCase() === "t") decide("tie");
+  else if (e.key.toLowerCase() === "s") decide("skip");
+  else if (e.key === " ") { e.preventDefault(); a.paused ? a.play() : a.pause(); }
+  else if (e.key === "Enter") { e.preventDefault(); b.paused ? b.play() : b.pause(); }
 });
 
-fetch("manifest.json").then(r => r.json()).then(m => { manifest = m; show(); });
+// no-store: a stale cached manifest is how the follow-along text went missing
+fetch("manifest.json", { cache: "no-store" })
+  .then(r => r.json())
+  .then(m => { manifest = m; show(); });
 </script>
